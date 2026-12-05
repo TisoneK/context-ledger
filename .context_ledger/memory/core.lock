@@ -1,20 +1,20 @@
 # written by ledger-sync — the last-known-good core version.
 # Do not edit by hand. If core fails verify, `ledger-sync rollback`
 # restores the version recorded here from git history.
-version=2.5.0
-verified=2026-11-26
-installed_version=2.5.0
-installed_from_version=2.4.0
+version=2.5.1
+verified=2026-12-05
+installed_version=2.5.1
+installed_from_version=2.5.0
 installed_kind=local
 installed_url=https://github.com/TisoneK/context-ledger.git
-installed_path=/Users/bao/Code/context-ledger
-installed_commit=5db91eba5ee408900de4bf2b3a5f971df454f850
-installed_on=2026-11-26
+installed_path=C:/Users/tison/Dev/context-ledger
+installed_commit=bf6aea44ce4a1e0a39e00c4aafed57660c820587
+installed_on=2026-12-05
 source_kind=local
 source_state=ahead
 source_url=https://github.com/TisoneK/context-ledger.git
-source_path=/Users/bao/Code/context-ledger
+source_path=C:/Users/tison/Dev/context-ledger
 source_ref=main
-source_commit=3420847884832d9e61ec74fc5fff2cab597cd00d
-source_version=2.4.0
-source_checked=2026-11-26
+source_commit=66d03ef00816c78d677f5cde9b277692ee38db66
+source_version=2.5.0
+source_checked=2026-12-05
