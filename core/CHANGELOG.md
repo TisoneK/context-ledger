@@ -10,6 +10,41 @@ bump MINOR; wording and fixes bump PATCH.
 
 ---
 
+## 2.5.2 — 2026-12-05
+
+**The exit gate scored a step it could not execute as PASSED.** On a host with
+`git.exe` but no `sh` on PATH, every PowerShell port that delegates to the sh
+edition skipped instead of failing: `ledger-guard.ps1 exit-check` printed
+"skipped" and exited 0, and `ledger-gates.ps1` dropped the stale-row sweep's
+exit code altogether. The gate then printed `GATE PASSED` over a sweep that
+never ran — the exact path by which a session's `Working` row outlived a full
+office close and read as a live peer five days later. 2.5.1 fixed the crash that
+made the gate noisy; this fixes the silence that made it wrong. PATCH.
+
+- **A gate step that cannot run is a FAILED step.** `exit-check` now exits 1
+  with an actionable message when no POSIX sh can be found; the exit gate
+  counts a failed or unrunnable `sweep --apply` as a failed check in BOTH
+  editions (the sh edition ran it with `[ -f ... ] &&` and ignored its status);
+  and `ledger-sync verify` no longer reports "every port parses" for the sh
+  ports it never opened — with no sh it fails that check instead of skipping it.
+- **The ps1 ports find sh through git instead of trusting PATH.** New
+  `Resolve-Sh` in `ledger-guard.ps1`, `ledger-mem.ps1` and `ledger-sync.ps1`:
+  PATH first, then `git --exec-path` (Windows: `<git>/mingw64/libexec/git-core`,
+  with `sh.exe` in `<git>/bin` or `<git>/usr/bin`) walked a few parents up,
+  with `$env:LEDGER_SH` as an explicit override. A host with git but no sh on
+  PATH now runs those steps rather than skipping them. `ledger-mem.ps1 audit`
+  uses the same resolver; it stays a surfacing step, so it still only skips
+  (loudly) when there is no sh anywhere.
+- **`ledger-mem prune --apply` no longer swallows a trailing comment block.**
+  A log ending in `<!-- TEMPLATE ... -->` had that block absorbed by the last
+  entry's buffer, so archiving that entry dragged the template into
+  `archive.md` and out of the live log (it happened to this office's
+  `flaws/log.md`). Comments are now tested before the entry rules and close any
+  open segment first, in the awk and in the ps1 port.
+- Regressions: `exit-check` with no sh on PATH resolves the sh beside git and
+  runs; with no sh anywhere it fails instead of skipping; the ps1 exit gate
+  fails (and never prints `GATE PASSED`) when its sh-backed steps cannot run.
+
 ## 2.5.1 — 2026-12-05
 
 **Every zero-flag PowerShell command crashed on Windows.** `ledger-sync status`,

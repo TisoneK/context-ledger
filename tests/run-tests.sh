@@ -1013,6 +1013,46 @@ if [ -n "$PS_BIN" ]; then
       bad "guard ps1: structured-codename row missing or Done row shown"
     fi
   fi
+  # A host with git but no sh on PATH: the ps1 ports resolve the sh Git ships
+  # (`git --exec-path` -> <git>/bin/sh.exe), so the sh-backed steps RUN instead
+  # of skipping. Before 2.5.2 they skipped, exited 0, and the exit gate printed
+  # PASSED for work it never did -- the hole that let an abandoned Working row
+  # outlive an office close. The second half is the fix's floor: when no sh can
+  # be found anywhere, the step must FAIL, not skip.
+  if [ -n "$RM_GUARD_W" ]; then
+    PATH="$RM_PATH" "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$RM_GUARD_W" exit-check \
+      > "$RM_SCRATCH/.exitcheck.log" 2>&1; _rc=$?
+    if [ "$_rc" -eq 0 ] && ! grep -qi 'needs sh\|cannot run\|no POSIX sh' "$RM_SCRATCH/.exitcheck.log"; then
+      ok "guard ps1: exit-check runs with no sh on PATH (finds the sh beside git)"
+    else
+      bad "guard ps1: exit-check skipped or failed with no sh on PATH (rc=$_rc)"
+      tail -n 3 "$RM_SCRATCH/.exitcheck.log"
+    fi
+    PATH="/c/Windows/System32" "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$RM_GUARD_W" exit-check \
+      > "$RM_SCRATCH/.exitcheck2.log" 2>&1; _rc=$?
+    if [ "$_rc" -ne 0 ] && grep -qi 'cannot run\|POSIX sh' "$RM_SCRATCH/.exitcheck2.log"; then
+      ok "guard ps1: exit-check FAILS when no sh exists anywhere (no silent skip)"
+    else
+      bad "guard ps1: exit-check skipped instead of failing with no sh anywhere (rc=$_rc)"
+      tail -n 3 "$RM_SCRATCH/.exitcheck2.log"
+    fi
+    # Gate level: an exit gate whose sh-backed steps cannot run must fail. It
+    # used to print GATE PASSED with the sweep silently dropped.
+    if command -v cygpath >/dev/null 2>&1; then
+      RM_GATES_W=$(cygpath -w "$RM_SCRATCH/.context_ledger/core/bin/ledger-gates.ps1")
+    else
+      RM_GATES_W=$RM_SCRATCH/.context_ledger/core/bin/ledger-gates.ps1
+    fi
+    git -C "$RM_SCRATCH" -c user.email=t@example.invalid -c user.name=t commit -q --allow-empty -m init
+    PATH="/c/Windows/System32" "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$RM_GATES_W" run exit \
+      > "$RM_SCRATCH/.gate.log" 2>&1; _rc=$?
+    if [ "$_rc" -ne 0 ] && ! grep -q 'GATE PASSED' "$RM_SCRATCH/.gate.log"; then
+      ok "gates ps1: exit gate FAILS when its sh-backed steps cannot run"
+    else
+      bad "gates ps1: exit gate passed with its sh-backed steps unable to run (rc=$_rc)"
+      tail -n 4 "$RM_SCRATCH/.gate.log"
+    fi
+  fi
   rm -rf "$RM_SCRATCH" 2>/dev/null || true
 else
   say "  skip: ps1 reminder fallback regression (no powershell/pwsh on PATH)"

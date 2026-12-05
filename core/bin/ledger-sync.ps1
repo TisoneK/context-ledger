@@ -560,6 +560,31 @@ function Cmd-Status {
 # non-ASCII port that Windows PowerShell 5.1 cannot decode (it reads a
 # BOM-less script with the system codepage; an em-dash becomes U+201D, a
 # string terminator). Ports stay pure ASCII. Returns $true clean, $false bad.
+# Resolve a POSIX sh for the sh half of the port check. PATH is not enough on
+# Windows: a host can have git.exe with no sh on PATH. Fall back to the sh git
+# itself ships (`git --exec-path` names <git>/mingw64/libexec/git-core; sh.exe
+# sits in <git>/bin or <git>/usr/bin), and let LEDGER_SH name one outright.
+# Same resolver as ledger-guard.ps1 / ledger-gates.ps1 / ledger-mem.ps1 -- keep
+# the copies in step.
+function Resolve-Sh {
+  if ($env:LEDGER_SH -and (Test-Path -LiteralPath $env:LEDGER_SH -PathType Leaf)) { return $env:LEDGER_SH }
+  $found = Get-Command sh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($found) { return $found.Path }
+  $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $git) { return $null }
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { $execPath = @(& $git.Path --exec-path 2>$null) } catch { $execPath = @() } finally { $ErrorActionPreference = $eap }
+  if ($LASTEXITCODE -ne 0 -or $execPath.Count -eq 0 -or -not $execPath[0]) { return $null }
+  $dir = [string]$execPath[0]
+  for ($up = 0; $up -lt 4 -and $dir; $up++) {
+    foreach ($rel in @('bin/sh.exe', 'usr/bin/sh.exe', 'sh.exe')) {
+      $candidate = Join-Path $dir $rel
+      if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+    }
+    $dir = Split-Path -Parent $dir -ErrorAction SilentlyContinue
+  }
+  return $null
+}
 function Parse-Ports { param([string]$dir)
   $bad = $false
   foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $dir 'bin') -Filter 'ledger-*.ps1' -File)) {
@@ -575,14 +600,22 @@ function Parse-Ports { param([string]$dir)
       $bad = $true
     }
   }
-  if (Get-Command sh -ErrorAction SilentlyContinue) {
+  $shPath = Resolve-Sh
+  if ($shPath) {
     foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $dir 'bin') -File)) {
       if ($f.Name -like '*.ps1' -or $f.Name -like '*.cmd') { continue }
       $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-      try { $out = @(& sh -n $f.FullName 2>&1); $code = $LASTEXITCODE }
+      try { $out = @(& $shPath -n $f.FullName 2>&1); $code = $LASTEXITCODE }
       finally { $ErrorActionPreference = $eap }
       if ($code -ne 0) { Err ("sh parse: {0}: {1}" -f $f.Name, ($out -join ' ')); $bad = $true }
     }
+  } else {
+    # A port half that cannot be checked is a FAILED check, not a pass: verify
+    # used to skip the sh ports silently whenever sh was off PATH, so it could
+    # report "every port parses" for scripts it never read.
+    Err 'sh parse: no POSIX sh found (PATH, beside git, or $env:LEDGER_SH) -- cannot check the sh ports'
+    Err '  Every Git install ships one; set LEDGER_SH to a POSIX sh if yours is somewhere unusual'
+    $bad = $true
   }
   return (-not $bad)
 }
