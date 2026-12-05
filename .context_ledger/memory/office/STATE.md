@@ -5,10 +5,10 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-05T09:47:39Z_
+_Regenerated: 2026-12-05T20:50:19Z_
 
 ## Standing params
-- **Core:** 2.5.1 (locked, verified 2026-12-05)
+- **Core:** 2.5.2 (locked, verified 2026-12-05)
 - **Target:** general sweep unless the user's chat message names a task
 - **Scope:** discovery + review + fix all safe issues
 - **Push policy:** push to main directly after each commit
@@ -18,7 +18,7 @@ _Regenerated: 2026-12-05T09:47:39Z_
 (office empty — no live roster rows)
 
 ## Current task
-- **2026-12-05 — Dara / deepseek-v4.1-flash:free** — Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test — *done — core 2.5.1 shipped (2 commits), self-hosted; no follow-up in flight*
+- **2026-12-05 — Dara / deepseek-v4.1-flash:free (Session 1 follow-up)** — Close the defect 2.5.1 left open: the exit gate must FAIL a step it cannot execute (no silent skip) and the ps1 ports must resolve `sh` thr… — *done — core 2.5.2 shipped: an unrunnable gate step now fails the gate, and every ps1 port resolves `sh` through `git --exec-path`*
 
 ## Backlog — High priority (the top of the queue)
 | B-2026-12-05-1 | Run the PowerShell halves on a Windows box (5.1 via `.cmd` and pwsh 7): `ledger-guard.ps1` `install`/`status`/`remind`/`tool-check` with JSON on stdin (exit 2 on a piped gate), then confirm the git hook (always the sh edition) accepts a commit after a ps1 gate run — the ps1 marker tree must equal the sh `write-tree`. Written with no engine on hand; fix what breaks, log it, add the ps1 test half. |

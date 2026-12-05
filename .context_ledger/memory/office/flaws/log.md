@@ -21,3 +21,15 @@ Append-only, but compactable — the log never grows without bound:
 names them), and roll-up candidates.
 
 ---
+
+<!-- TEMPLATE — copy below the last entry:
+---
+## YYYY-MM-DD — <agent> / <model> (Session N)
+
+- **Flaw:** <what in the protocol or .context_ledger/ system didn't work>
+- **Symptom:** <what happened to the agent — the observable friction>
+- **Root cause:** <why the protocol/.context_ledger/ let this happen>
+- **Suggested fix:** <concrete change to the package — a step, a pitfall,
+  a template, a rule>
+- **Status:** open | fixed in package <commit-sha or date>
+-->

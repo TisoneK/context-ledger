@@ -12,6 +12,6 @@ entry and backlog before starting.
 - **Status:** in-progress | done | blocked (<blocker>)
 -->
 
-- **Session:** 2026-12-05 — Dara / deepseek-v4.1-flash:free
-- **Task:** Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test
-- **Status:** done — core 2.5.1 shipped (2 commits), self-hosted; no follow-up in flight
+- **Session:** 2026-12-05 — Dara / deepseek-v4.1-flash:free (Session 1 follow-up)
+- **Task:** Close the defect 2.5.1 left open: the exit gate must FAIL a step it cannot execute (no silent skip) and the ps1 ports must resolve `sh` through `git --exec-path`, shipped as core 2.5.2
+- **Status:** done — core 2.5.2 shipped: an unrunnable gate step now fails the gate, and every ps1 port resolves `sh` through `git --exec-path`
