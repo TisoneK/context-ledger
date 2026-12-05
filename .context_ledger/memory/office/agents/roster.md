@@ -61,7 +61,6 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
-| Dara | OF02SS01 | deepseek/deepseek-v4.1-flash:free | Upstream fix: `ledger-sync.ps1` zero-flag crash on Windows | Done | Shipped: core 2.5.1 — zero-flag crash, OF-codename identity in both editions, CRLF-safe manifest; 161 tests green on Windows 11 |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,

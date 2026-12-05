@@ -14,4 +14,4 @@ entry and backlog before starting.
 
 - **Session:** 2026-12-05 — Dara / deepseek-v4.1-flash:free
 - **Task:** Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test
-- **Status:** in-progress
+- **Status:** done — core 2.5.1 shipped (2 commits), self-hosted; no follow-up in flight

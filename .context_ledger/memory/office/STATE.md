@@ -5,20 +5,20 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-12-05T07:29:41Z_
+_Regenerated: 2026-12-05T09:47:39Z_
 
 ## Standing params
-- **Core:** 2.5.0 (locked, verified 2026-11-26)
+- **Core:** 2.5.1 (locked, verified 2026-12-05)
 - **Target:** general sweep unless the user's chat message names a task
 - **Scope:** discovery + review + fix all safe issues
 - **Push policy:** push to main directly after each commit
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Dara** (OF02SS01) — Working — Upstream fix: `ledger-sync.ps1` zero-flag crash on Windows; ship core 2.5.1
+(office empty — no live roster rows)
 
 ## Current task
-- **2026-12-05 — Dara / deepseek-v4.1-flash:free** — Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test — *in-progress*
+- **2026-12-05 — Dara / deepseek-v4.1-flash:free** — Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test — *done — core 2.5.1 shipped (2 commits), self-hosted; no follow-up in flight*
 
 ## Backlog — High priority (the top of the queue)
 | B-2026-12-05-1 | Run the PowerShell halves on a Windows box (5.1 via `.cmd` and pwsh 7): `ledger-guard.ps1` `install`/`status`/`remind`/`tool-check` with JSON on stdin (exit 2 on a piped gate), then confirm the git hook (always the sh edition) accepts a commit after a ps1 gate run — the ps1 marker tree must equal the sh `write-tree`. Written with no engine on hand; fix what breaks, log it, add the ps1 test half. |
@@ -27,7 +27,7 @@ _Regenerated: 2026-12-05T07:29:41Z_
 _1 medium, 1 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
-- flaws/log.md (protocol/.context_ledger friction): 0 entries
+- flaws/log.md (protocol/.context_ledger friction): 2 entries, last added 2026-12-05
 - inefficiencies/log.md (project code/env friction): 0 entries
 - plans/decisions.md (ADRs in force — respected, not relitigated): 5 entries, last added 2026-12-05
 
