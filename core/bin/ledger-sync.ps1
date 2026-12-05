@@ -458,6 +458,11 @@ function Warn-Source {
 
 function Parse-Update-Flags { # $argv -> sets script flags, returns the SOURCE arg
   param([string[]]$flagArgs)
+  # A [string[]] parameter bound to $null stays $null (not @()), and under
+  # Set-StrictMode a bare $null.Count is a PropertyNotFoundException -- the
+  # 2.5.0 zero-flag crash. Callers should hand this an array; treat null as
+  # "no flags" anyway so the dispatch layer cannot take a command down.
+  if (-not $flagArgs) { return '' }
   $srcArg = ''
   $i = 0
   while ($i -lt $flagArgs.Count) {
@@ -831,7 +836,12 @@ function Cmd-Rollback {
 }
 
 # --- dispatch ----------------------------------------------------------------
-$argsRest = if ($null -eq $Rest) { @() } else { $Rest }
+# @(...) keeps this a real array. An `if` expression always assigns what its
+# winning branch emits, and an empty @() emitted from an expression collapses
+# to $null -- which then bound to Parse-Update-Flags' [string[]] parameter as
+# $null and crashed every zero-flag command (status/update/migrate) on a
+# strict-mode engine. Do not "simplify" this back to an if-expression.
+$argsRest = @($Rest)
 
 switch ($Command) {
   'status'   { Cmd-Status $argsRest; exit 0 }
@@ -851,7 +861,9 @@ switch ($Command) {
   }
   { $_ -in '', $null, '-h', '--help', 'help' } {
     # print the command-doc comment (lines 13..31) as help, stripping '# '
-    $self = Get-Content -Encoding UTF8 -LiteralPath $PSCommandPath
+    # @() for the same reason as $argsRest: Get-Content on a 12-line file
+    # returns one string, not an array, and $self[12] on a string would throw.
+    $self = @(Get-Content -Encoding UTF8 -LiteralPath $PSCommandPath)
     $last = 33
     for ($n = 12; $n -lt $self.Count; $n++) { if ($self[$n] -match '^# Exit codes') { $last = $n; break } }
     $self[12..$last] | ForEach-Object { Say ($_ -replace '^# ?', '') }

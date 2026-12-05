@@ -84,7 +84,10 @@ function Cmd-Remind {
     foreach ($l in Get-Content -Encoding UTF8 -LiteralPath $r) {
       if ($l -match '^\|') {
         $c = @($l.Split('|') | ForEach-Object { $_.Trim() })
-        if ($c.Count -ge 7 -and $c[2] -match '^S\d+$' -and $c[5] -ne 'Done') {
+        # Both codename forms the sh edition accepts: legacy S<NNN> and the
+        # structured OF<oo>SS<ss> that new offices/cohorts use. Matching only
+        # S<NNN> silently hid every structured-codename row from the board.
+        if ($c.Count -ge 7 -and $c[2] -match '^(S\d+|OF\d+SS\d+)$' -and $c[5] -ne 'Done') {
           $d = $c[6]; if ($d.Length -gt 100) { $d = $d.Substring(0, 100) }
           Say ("  - " + $c[1] + ' (' + $c[2] + ') ' + $c[5] + ': ' + $d)
         }
@@ -192,8 +195,10 @@ switch ($Command) {
   'install' { Cmd-Install $restArgs }
   'status' { Cmd-Status }
   # remind prefers the sh edition when one is on PATH (Git for Windows ships it): the
-  # session-identity and stale-row lines live there only. Without sh, the plain reminder runs.
-  'remind' { if (Get-Command sh -ErrorAction SilentlyContinue) { & sh (Join-Path $PSScriptRoot 'ledger-guard') remind; exit $LASTEXITCODE } else { [void](Cmd-Remind) } }
+  # session-identity and stale-row lines live there only. Without sh, the plain reminder
+  # runs -- and its output must NOT be discarded: [void]() around Cmd-Remind swallowed
+  # the whole reminder, so a host without sh got silence instead of the protocol floor.
+  'remind' { if (Get-Command sh -ErrorAction SilentlyContinue) { & sh (Join-Path $PSScriptRoot 'ledger-guard') remind; exit $LASTEXITCODE } else { Cmd-Remind; exit 0 } }
   'tool-check' { exit (Cmd-ToolCheck) }
   'git-pre-commit' { exit (Cmd-GitPreCommit) }
   # exit-check resolves the acting session (sh-only logic). The exit gate runs it, so

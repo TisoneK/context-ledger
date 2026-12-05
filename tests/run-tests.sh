@@ -929,6 +929,127 @@ else
   say "  skip: UTF-8 encoding regressions (no powershell/pwsh on PATH)"
 fi
 
+# ---- strict-mode null args: zero-flag ledger-sync commands (core 2.5.1) -----
+# The ps1 dispatch built its argv with an `if` expression whose empty branch
+# emitted @(); an empty @() emitted from an expression collapses to $null, the
+# $null bound into Parse-Update-Flags' [string[]] parameter, and .Count threw
+# PropertyNotFoundException under Set-StrictMode -- so every bare command
+# (status/update/migrate) died on Windows while flagged ones worked. Both
+# engines enforce strict mode, so the regression is engine-independent.
+if [ -n "$PS_BIN" ]; then
+  ARG_SCRATCH=${TMPDIR:-/tmp}/ledger-test-args
+  rm -rf "$ARG_SCRATCH"
+  mkdir -p "$ARG_SCRATCH/.context_ledger/memory"
+  cp -R "$CORE" "$ARG_SCRATCH/.context_ledger/core"
+  if command -v cygpath >/dev/null 2>&1; then
+    ARG_SYNC_W=$(cygpath -w "$ARG_SCRATCH/.context_ledger/core/bin/ledger-sync.ps1")
+  else
+    ARG_SYNC_W=$ARG_SCRATCH/.context_ledger/core/bin/ledger-sync.ps1
+  fi
+
+  "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$ARG_SYNC_W" status \
+    > "$ARG_SCRATCH/.status.log" 2>&1; _rc=$?
+  if [ "$_rc" -eq 0 ] && grep -q '^core:' "$ARG_SCRATCH/.status.log"; then
+    ok "sync ps1: bare 'status' (no flags) exits 0 under strict mode"
+  else
+    bad "sync ps1: bare 'status' crashed (rc=$_rc)"
+    tail -n 3 "$ARG_SCRATCH/.status.log"
+  fi
+
+  # A fresh scratch project has no update source: 'update' must die with its own
+  # message (rc=1), never with the null .Count.
+  "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$ARG_SYNC_W" update \
+    > "$ARG_SCRATCH/.update.log" 2>&1
+  if grep -qi "cannot be found on this object\|PropertyNotFoundException" "$ARG_SCRATCH/.update.log"; then
+    bad "sync ps1: bare 'update' still throws a null .Count"
+    tail -n 3 "$ARG_SCRATCH/.update.log"
+  else
+    ok "sync ps1: bare 'update' reaches its own error, not a null .Count"
+  fi
+  rm -rf "$ARG_SCRATCH" 2>/dev/null || true
+else
+  say "  skip: zero-flag sync regression (no powershell/pwsh on PATH)"
+fi
+
+# ---- ps1 guard reminder: works with no sh, shows structured codenames (2.5.1) ----
+# With sh on PATH the ps1 guard re-execs the sh edition, so this asserts the
+# fallback a bare Windows host runs: it used to discard its own output
+# ([void](Cmd-Remind)) and exit 1, and its board filter matched only S<NNN>.
+if [ -n "$PS_BIN" ]; then
+  RM_SCRATCH=${TMPDIR:-/tmp}/ledger-test-remind
+  rm -rf "$RM_SCRATCH"
+  mkdir -p "$RM_SCRATCH/.context_ledger/memory/office/agents" \
+           "$RM_SCRATCH/.context_ledger/memory/office/tasks"
+  cp -R "$CORE" "$RM_SCRATCH/.context_ledger/core"
+  # A real hook runs inside a repository; outside one, git's stderr becomes a
+  # terminating NativeCommandError on 5.1 and the port dies before printing.
+  git -C "$RM_SCRATCH" -c init.defaultBranch=main init -q
+  printf '| Name | Codename | Model | Doing | Status | Status detail |\n|------|----------|-------|-------|--------|---------------|\n| Tia | OF01SS02 | m | testing | Working | Phase 2, step 9 |\n| Bo | S004 | m | shipped | Done | done |\n' \
+    > "$RM_SCRATCH/.context_ledger/memory/office/agents/roster.md"
+  printf -- '- **Session:** x\n- **Task:** t\n- **Status:** in-progress\n' \
+    > "$RM_SCRATCH/.context_ledger/memory/office/tasks/current.md"
+  if command -v cygpath >/dev/null 2>&1; then
+    RM_GUARD_W=$(cygpath -w "$RM_SCRATCH/.context_ledger/core/bin/ledger-guard.ps1")
+  else
+    RM_GUARD_W=$RM_SCRATCH/.context_ledger/core/bin/ledger-guard.ps1
+  fi
+  # Hide `sh` only: keep git's own directory on PATH, because Cmd-Remind talks to
+  # git (Marker-State) and an empty PATH would fail it for the wrong reason.
+  RM_PATH="/c/Windows/System32:$(dirname "$(command -v git)")"
+  if PATH="$RM_PATH" command -v sh >/dev/null 2>&1; then
+    say "  skip: ps1 reminder fallback (sh still reachable in $RM_PATH)"
+  else
+    PATH="$RM_PATH" "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$RM_GUARD_W" remind \
+      > "$RM_SCRATCH/.remind.log" 2>&1; _rc=$?
+    if [ "$_rc" -eq 0 ] && grep -q 'protocol reminder' "$RM_SCRATCH/.remind.log"; then
+      ok "guard ps1: no-sh fallback prints the reminder and exits 0"
+    else
+      bad "guard ps1: no-sh fallback was silent or non-zero (rc=$_rc)"
+      tail -n 3 "$RM_SCRATCH/.remind.log"
+    fi
+    if grep -q 'Tia (OF01SS02)' "$RM_SCRATCH/.remind.log" && ! grep -q 'Bo (S004)' "$RM_SCRATCH/.remind.log"; then
+      ok "guard ps1: board shows an OF<oo>SS<ss> row and hides a Done row"
+    else
+      bad "guard ps1: structured-codename row missing or Done row shown"
+    fi
+  fi
+  rm -rf "$RM_SCRATCH" 2>/dev/null || true
+else
+  say "  skip: ps1 reminder fallback regression (no powershell/pwsh on PATH)"
+fi
+
+# ---- manifest is line-ending independent (core 2.5.1) -----------------------
+# `manifest` hashed RAW bytes while `verify` hashed CR-stripped bytes, so a
+# manifest regenerated on a CRLF checkout (a Windows clone made outside
+# .gitattributes, core.autocrlf=true) was written against CRLF hashes: verify
+# then failed on that very tree, and once committed it failed on every LF
+# checkout too. Regenerating on a CRLF copy must reproduce the LF manifest
+# byte-for-byte, and that copy must verify against it.
+MF_SCRATCH=${TMPDIR:-/tmp}/ledger-test-manifest
+rm -rf "$MF_SCRATCH"; mkdir -p "$MF_SCRATCH"
+cp -R "$CORE" "$MF_SCRATCH/core"
+cp "$CORE/MANIFEST.sha256" "$MF_SCRATCH/lf.sha256"
+(cd "$MF_SCRATCH/core" && find . -type f ! -name 'MANIFEST.sha256*' | LC_ALL=C sort) \
+  | while IFS= read -r _mf_f; do
+      sed 's/$/\r/' "$MF_SCRATCH/core/$_mf_f" > "$MF_SCRATCH/core/$_mf_f.crlf" \
+        && mv "$MF_SCRATCH/core/$_mf_f.crlf" "$MF_SCRATCH/core/$_mf_f"
+    done
+# the runner itself must stay LF or no sh can parse it
+cp "$CORE/bin/ledger-sync" "$MF_SCRATCH/core/bin/ledger-sync"
+sh "$MF_SCRATCH/core/bin/ledger-sync" manifest >/dev/null 2>&1
+if cmp -s "$MF_SCRATCH/lf.sha256" "$MF_SCRATCH/core/MANIFEST.sha256"; then
+  ok "manifest: regeneration on a CRLF tree reproduces the LF manifest"
+else
+  bad "manifest: CRLF regeneration differs from the LF manifest"
+  diff "$MF_SCRATCH/lf.sha256" "$MF_SCRATCH/core/MANIFEST.sha256" | head -n 4
+fi
+if sh "$MF_SCRATCH/core/bin/ledger-sync" verify >/dev/null 2>&1; then
+  ok "manifest: a CRLF tree verifies against its regenerated manifest"
+else
+  bad "manifest: a CRLF tree fails verify"
+fi
+rm -rf "$MF_SCRATCH" 2>/dev/null || true
+
 # ---- Windows port health (core 2.0.4) ---------------------------------------
 # 2.0.3 shipped ledger-state.ps1 with two defects a Windows session could not
 # work around, because ledger-sync verify (and every gate that calls it) exits
@@ -1188,11 +1309,20 @@ GIT="git -c user.name=t -c user.email=t@t"
 git init -q --bare "$SRC_ROOT/up.git"
 git clone -q "$SRC_ROOT/up.git" "$SRC_ROOT/pkgA" 2>/dev/null
 cp -R "$CORE" "$SRC_ROOT/pkgA/core"
+# Carry the package's line-ending policy into the fixture clone. Without it a
+# Windows checkout with core.autocrlf=true rewrites every text file to CRLF, the
+# manifest (hashed over LF) mismatches, and `update --from-upstream` correctly
+# refuses to install "a corrupt core" -- a failure of the fixture, not of sync.
+cp "$PKG_DIR/.gitattributes" "$SRC_ROOT/pkgA/.gitattributes"
 echo 9.0.0 > "$SRC_ROOT/pkgA/core/VERSION"
 sh "$SRC_ROOT/pkgA/core/bin/ledger-sync" manifest >/dev/null 2>&1
 $GIT -C "$SRC_ROOT/pkgA" add -A && $GIT -C "$SRC_ROOT/pkgA" commit -qm v900
 $GIT -C "$SRC_ROOT/pkgA" branch -M main
 git -C "$SRC_ROOT/pkgA" push -q origin main 2>/dev/null
+# A bare repo's HEAD still points at master, so a clone of it later would check
+# out nothing at all -- and the whole fixture would silently degrade to "in
+# sync". Point the bare HEAD at the branch this fixture actually pushes.
+git -C "$SRC_ROOT/up.git" symbolic-ref HEAD refs/heads/main
 # the host vendors 9.0.0 (a copy of pkgA's core) in a project dir with no sibling-name clash
 HOST=$SRC_ROOT/host
 mkdir -p "$HOST/.context_ledger/memory"
@@ -1376,6 +1506,17 @@ case $out in *"OPEN SESSION"*) ok "guard2: remind reminds the live author of the
 # release drops the registry entry (a line beginning with the codename); the
 # roster row may still be reported under stale-rows, so anchor to the registry.
 $GSG release S002 >/dev/null 2>&1; $GSG sessions | grep -qE '^S002 ' && bad "guard2: release left the session registered" || ok "guard2: release drops the session"
+# Structured codenames (OF<oo>SS<ss>) take the same identity path (core 2.5.1):
+# a check-in subject registers the session, stamps its trailer and writes a
+# heartbeat, and `sessions` lists it. The heartbeat scan used to glob only S*,
+# so every structured-codename session was invisible to the reminder and to the
+# "several sessions are live" check.
+printf 'chore(ledger): Nia (OF02SS01) checks in -- probe\n' > "$GS/.msg"
+sh "$GS/.context_ledger/core/bin/ledger-guard" git-prepare-commit-msg "$GS/.msg" >/dev/null 2>&1
+grep -qx 'Ledger-Session: OF02SS01' "$GS/.msg" && ok "guard2: an OF<oo>SS<ss> check-in gets its trailer" || { bad "guard2: structured codename not attributed"; cat "$GS/.msg"; }
+[ -f "$GS/.git/ledger-sessions/OF02SS01" ] && ok "guard2: a structured codename writes its heartbeat" || bad "guard2: no heartbeat for an OF codename"
+$GSG sessions | grep -q '^OF02SS01 ' && ok "guard2: sessions lists a structured codename" || { bad "guard2: sessions hides an OF codename"; $GSG sessions; }
+$GSG release OF02SS01 >/dev/null 2>&1
 # push-check: surfaces and append-only logs
 BASE=$(git -C "$GS" rev-parse HEAD)
 echo c > "$GS/c.txt"; printf 'x\n' > "$GS/.context_ledger/memory/office/flaws/log.md"
