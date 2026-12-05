@@ -20,6 +20,7 @@ re-seeded into the new office explicitly, and nothing else carries over.
 - **Open items:** none actionable. Recorded in `flaws/log.md` for the record: (1) the three silent port defects above, (2) the provenance fixture assuming a bare repo's HEAD is `main`. `core.lock` shows `installed_kind=local` / `source_state=ahead` — this host self-hosted before pushing; the next `ledger-sync update` will record the published commit instead.
 - **Notes:** none
 - **Report:** none
+- **Addendum (same session, after the push):** the first `ledger-sync status` re-probed origin and rewrote `source_*` to `in-sync` at `61bb127` (2.5.1), so no `update` was needed to record the published commit; `installed_*` still records the local self-host at `bf6aea4`, which is what actually happened.
 
 <!-- TEMPLATE — copy below the last entry and FILL IN every placeholder:
 ---
