@@ -5,7 +5,7 @@ at check-in and at exit. This is a DERIVED VIEW for fast orientation;
 open the file a line points at when your task needs more than the
 line gives you. Full reading order: ledger-schema.md. -->
 
-_Regenerated: 2026-11-27T06:10:17Z_
+_Regenerated: 2026-12-05T07:29:41Z_
 
 ## Standing params
 - **Core:** 2.5.0 (locked, verified 2026-11-26)
@@ -15,27 +15,21 @@ _Regenerated: 2026-11-27T06:10:17Z_
 - Full params: `memory/workflows/active.md`
 
 ## Office — who's in, right now
-- **Amari** (S010) — Done — README front-door rewrite: reposition the landing page around the agent-amnesia problem (…
-- **Kwame** (S011) — Done — Re-check-in after clock-out: supervisor found a file I left untracked at close (office/se…
-- **Omar** (S015) — Done — Supervisor audit: "v2 broke many things from v1" — investigated core 2.0.0's token-opti…
-- **Ilya** (S016) — Done — Fix the 2.0.3 ps1 ports that made Windows sessions fail their exit gate
-- **Elias** (S019) — Working — Synced this Windows checkout to origin/main (core 2.2.0), ran verify/status, installed th…
-- **Amani** (S020) — Done — Part 3 — supervisor ruled on all four 2.2.1 decisions ("go ahead"): build core 2.2.1 PA…
-- **Soren** (S021) — Done — Re-check-in (same session extended): supervisor said "build the hardening" — the two ex…
+- **Dara** (OF02SS01) — Working — Upstream fix: `ledger-sync.ps1` zero-flag crash on Windows; ship core 2.5.1
 
 ## Current task
-- **(idle)** — none in progress — S023 (Mateo) closed out 2026-11-26 after shipping core 2.5.0: stale roster rows now swept via the committed cross-chec… — *done*
+- **2026-12-05 — Dara / deepseek-v4.1-flash:free** — Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test — *in-progress*
 
 ## Backlog — High priority (the top of the queue)
-| B-2026-10-04-1 | Run core 2.2.0's `ledger-guard.ps1` (install of all three hooks + `--ci`; `sessions`/`heartbeat`/`release`/`push-check`/`remind` delegating to sh via Join-Path backslash paths) and the PowerShell halves of `ledger-gates.ps1` (Record-Pass / Clear-Pass / install nudge) on a Windows box (5.1 via `ledger-guard.cmd`, and pwsh 7): `install`, `status`, `remind`, `tool-check` with JSON on stdin (exit 2 on a piped gate), then confirm the git hook (always the sh edition) accepts a commit after the ps1 gate run, i.e. the ps1 marker tree equals the sh `write-tree`. Written with no engine on hand; fix whatever breaks, log it, add the ps1 test half. |
-| B-2026-10-03-1 | Run core 2.0.5's PowerShell port on a Windows box (5.1 via the `.cmd` launcher and pwsh 7): `ledger-sync status`, `status --no-record`, `update --from-upstream`, then `sh tests/run-tests.sh` there (the gated ps1 provenance test). The port was written with no engine on hand and has never run; fix whatever breaks and log it. |
+| B-2026-12-05-1 | Run the PowerShell halves on a Windows box (5.1 via `.cmd` and pwsh 7): `ledger-guard.ps1` `install`/`status`/`remind`/`tool-check` with JSON on stdin (exit 2 on a piped gate), then confirm the git hook (always the sh edition) accepts a commit after a ps1 gate run — the ps1 marker tree must equal the sh `write-tree`. Written with no engine on hand; fix what breaks, log it, add the ps1 test half. |
+| B-2026-12-05-2 | Finish the Windows runtime pass of `ledger-sync.ps1`: `status --no-record`, `update --from-upstream`, `migrate --backfill-only`, `rollback`, then run `sh tests/run-tests.sh` on Windows (the gated ps1 provenance test). The zero-flag crash in `status`/`update`/`migrate` was fixed in 2.5.1 — verify the rest and fix what breaks. |
 
 _1 medium, 1 low priority row(s) — see tasks/backlog.md_
 
 ## Logs at a glance — open only if your task touches these
-- flaws/log.md (protocol/.context_ledger friction): 9 entries, last added 2026-10-31
-- inefficiencies/log.md (project code/env friction): 5 entries, last added 2026-09-14
-- plans/decisions.md (ADRs in force — respected, not relitigated): 8 entries, last added 2026-09-23
+- flaws/log.md (protocol/.context_ledger friction): 0 entries
+- inefficiencies/log.md (project code/env friction): 0 entries
+- plans/decisions.md (ADRs in force — respected, not relitigated): 5 entries, last added 2026-12-05
 
 ## Collaboration
 - 20 event(s) on file; most recent: `20260923T041644Z-Ilya-0d886cf4.json`

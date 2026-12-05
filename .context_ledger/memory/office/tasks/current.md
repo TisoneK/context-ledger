@@ -12,7 +12,6 @@ entry and backlog before starting.
 - **Status:** in-progress | done | blocked (<blocker>)
 -->
 
-- **Session:** (idle)
-- **Task:** none in progress — S023 (Mateo) closed out 2026-11-26 after shipping core 2.5.0: stale roster rows now swept via the committed cross-checkout `Ledger-Session` signal (was blind to rows from other checkouts); `ledger-guard sweep`/`stale-rows`, exit-gate auto-sweep, checkpoint notice, 72h `row_stale_hours`. Elias S019 retired by the dogfooded auto-sweep.
-- **Status:** done
-- **Open for next session:** triage the 42 harvested flaws; ps1 Windows verification pass; codename-direction ruling (S<NNN> vs OF<NN>SS<NN>); office is 20/20 FULL — `ledger-history close` is due before the next session logs in.
+- **Session:** 2026-12-05 — Dara / deepseek-v4.1-flash:free
+- **Task:** Fix the Windows zero-flag crash in `ledger-sync.ps1` (`$null.Count` under strict mode) and ship core 2.5.1 with a regression test
+- **Status:** in-progress

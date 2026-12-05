@@ -27,7 +27,16 @@ time. The name is how the team and the supervisor refer to you; the codename
 is your stable session tag.
 
 - **Name** — a human name you choose.
-- **Codename** — your session tag `S<NNN>` (N = your session number).
+- **Codename** — your session tag. Use the structured form
+  **`OF<oo>SS<ss>`**: office number + session number
+  (e.g. `OF01SS07` = office 1, session 7). The office number is how many
+  offices have been frozen into `.context_ledger/history/` plus one (the
+  current office); the session number is the next free one (the board's
+  highest plus one, cross-checked against the last `Session N` in
+  `agents/sessions.md`). This makes a codename unique across offices and the
+  whole fleet, not just within this board. Legacy office-local `S<NNN>`
+  codenames are still valid and still read everywhere — don't rewrite old
+  rows — but new sessions take the structured form.
 - **Model** — the model you're running. A fingerprint, not an identity:
   several agents can share one model, and a harness marker from a system
   prompt appears in every session on that harness. Never adopt an
@@ -47,17 +56,12 @@ is your stable session tag.
   - `Blocked` → what you're waiting on, and from whom.
 
 <!-- TEMPLATE — one row per person in this office:
-| <Name> | S<NNN> | <model id> | <what you're doing> | Working | <stage reached / shipped outcome / blocker> |
+| <Name> | OF<oo>SS<ss> | <model id> | <what you're doing> | Working | <stage reached / shipped outcome / blocker> |
 -->
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
-| Amari | S010 | qwen3.8-flash | README front-door rewrite: reposition the landing page around the agent-amnesia problem (supervisor supplied an outside review as input, not gospel) | Done | Shipped: README rewritten on main (bffbe9b), collab trail released, worktree torn down; row stays until the supervisor releases the session |
-| Kwame | S011 | qwen3.8-flash | Re-check-in after clock-out: supervisor found a file I left untracked at close (office/sessions/notes.md) — fix + flaw log | Done | Shipped: notes.md re-tracked (4a243fd), clock-out miss logged in flaws/log.md, Session 11 extended. Row stays until the supervisor releases the session |
-| Omar | S015 | claude-sonnet-5 | Supervisor audit: "v2 broke many things from v1" — investigated core 2.0.0's token-optimization pass beyond the check-in regression, fixed everything confirmed | Done | Shipped: core 2.0.3 released + self-hosted (145dd22, 2a2f3ff); 4 issues fixed (broken pitfalls.md reference, 2 deleted v1 rules restored, weak-agent floor extended past check-in, playbook default hardened); tests 29→40 all green. Row stays until the supervisor releases the session |
-| Ilya | S016 | deepseek/deepseek-flash | Fix the 2.0.3 ps1 ports that made Windows sessions fail their exit gate | Done | Shipped: core 2.0.4 released (efb9665) + self-hosted (651a778) — ports parse under both engines, verify exits 0 under 5.1 and pwsh, suite 60→63 green, plus an encoding guard so the class can't ship again. Row stays until the supervisor releases the session |
-| Amani | S020 | GLM (Z.ai; harness states no exact version) | Part 3 — supervisor ruled on all four 2.2.1 decisions ("go ahead"): build core 2.2.1 PATCH (reset-recovery + continuation guidance in the cloud rules file, hardening steps as protocol, secrets-mode guard deferred) | Done | Shipped: core 2.2.1 released + self-hosted (8bedd85, aa74e0f) — durability law + reset-recovery runbook subsection, EXIT clean-tree gate, secrets placement/persistence split, worklog ranked best-effort, Getting Unstuck reset case; suite 84 pass / 9 pre-existing fails; guard deferral parked (P-2026-10-27-2). Row stays until the supervisor releases the session |
-| Soren | S021 | claude-opus-4-8 | Re-check-in (same session extended): supervisor said "build the hardening" — the two exit-enforcement pieces left open after 2.3.2 (ledger-gates exit assertion + push-check warning on a live self-row), plus a self-correction slice from the supervisor's "I'm doing all the ledger's noticing" | Done | Shipped: core 2.3.3 released + self-hosted (747e94a, eac09e3) — exit-check gate, push-check Working-row warning, ledger-mem audit + per-turn remind surface, Binding Rule 15; suite 120 green; live-verified. Row stays until the supervisor releases the session |
+| Dara | OF02SS01 | deepseek/deepseek-v4.1-flash:free | Upstream fix: `ledger-sync.ps1` zero-flag crash on Windows; ship core 2.5.1 | Working | Phase 2 — reproduced, fixing |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
