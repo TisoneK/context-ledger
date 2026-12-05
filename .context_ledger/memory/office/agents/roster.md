@@ -61,6 +61,7 @@ is your stable session tag.
 
 | Name | Codename | Model | Doing | Status | Status detail |
 |------|----------|-------|-------|--------|---------------|
+| Dara | OF02SS01 | deepseek/deepseek-v4.1-flash:free | Follow-up: an unrunnable gate step must FAIL; ps1 resolves `sh` via `git --exec-path` (core 2.5.2) | Working | Phase 2 — reading how the exit gate and the ps1 ports resolve `sh` |
 
 **Keep your Status cells current — that is what the board is for.** The
 next live worker reads it to know at a glance what a peer has finished,
